@@ -2,7 +2,7 @@ const CRUD_MODULES=new Set(["items","categories","units","warehouses","bins","su
 const SPECIAL_DELETE=["goods-received","dispatches","transfers","stock-adjustments","returns","subscriptions","subscription-payments"];
 function getStorageKey(id){return "waresys_"+id;}
 function loadData(id){let arr=JSON.parse(localStorage.getItem(getStorageKey(id))||"[]"); if(!arr.length){arr=seedData(id);localStorage.setItem(getStorageKey(id),JSON.stringify(arr));}return arr;}
-function seedData(id){const samples=[{name:"Sample "+id+" A",code:"S"+id.toUpperCase()+"A",status:"Active",quantity:10,notes:"First sample"}, {name:"Sample "+id+" B",code:"S"+id.toUpperCase()+"B",status:"Inactive",quantity:5,notes:"Second sample"}, {name:"Sample "+id+" C",code:"S"+id.toUpperCase()+"C",status:"Active",quantity:20,notes:"Third sample"}];return samples;}
+function seedData(id){const samples=[{id:1,name:"Sample "+id+" A",code:"S"+id.toUpperCase()+"A",status:"Active",quantity:10,notes:"First sample"},{id:2,name:"Sample "+id+" B",code:"S"+id.toUpperCase()+"B",status:"Inactive",quantity:5,notes:"Second sample"},{id:3,name:"Sample "+id+" C",code:"S"+id.toUpperCase()+"C",status:"Active",quantity:20,notes:"Third sample"}];return samples;}
 function saveData(id,arr){localStorage.setItem(getStorageKey(id),JSON.stringify(arr));}
 window.showModule=function(id){
   if(!CRUD_MODULES.has(id)){showDashboard();return;}
@@ -44,60 +44,42 @@ window.showModule=function(id){
       if(SPECIAL_DELETE.includes(id)){
         const reason=prompt("Please provide reason for cancellation:");
         if(!reason){alert("Action cancelled.");return;}
-        rec.status="Cancelled";rec.notes=(rec.notes||"")+` | Cancelled: ${reason}`;
+        rec.status="Cancelled";
+        rec.notes=reason;
+        saveData(id,data);
+        renderTable();
         alert("Record cancelled.");
       }else{
-        if(!confirm("Are you sure you want to delete this record?"))return;
-        const idx=data.indexOf(rec);data.splice(idx,1);alert("Record deleted.");
+        if(confirm("Confirm delete?")){
+          const index=data.indexOf(rec);
+          if(index>-1){data.splice(index,1);saveData(id,data);renderTable();alert("Record deleted.");}
+        }
       }
-      saveData(id,data);
-      renderTable();
-      showDashboard();
     }
   }
-  function showDetail(rec){
-    container.innerHTML="";
-    const h=document.createElement("h3");h.textContent="Detail View";container.appendChild(h);
-    const list=document.createElement("ul");
-    Object.entries(rec).forEach(([k,v])=>{const li=document.createElement("li");li.textContent=`${k}: ${v}`;list.appendChild(li);});
-    container.appendChild(list);
-    const back=document.createElement("button");back.textContent="Back";back.onclick=()=>showModule(id);container.appendChild(back);
-  }
-  function showForm(moduleId,rec=null){
-    container.innerHTML="";
-    const h=document.createElement("h3");h.textContent=rec?"Edit":"Add";container.appendChild(h);
+  function showDetail(rec){alert(`Detail: ${JSON.stringify(rec, null, 2)}`);}
+  function showForm(moduleId,record){const formContainer=document.createElement("div");formContainer.style.margin="1rem 0";
     const form=document.createElement("form");
-    const fields=[{label:"Name",name:"name",required:true},{label:"Code",name:"code"},{label:"Status",name:"status"},{label:"Quantity",name:"quantity",type:"number"},{label:"Notes",name:"notes"}];
-    fields.forEach(f=>{
-      const div=document.createElement("div");
-      const label=document.createElement("label");label.textContent=f.label;label.setAttribute("for",f.name);div.appendChild(label);
-      const input=document.createElement("input");input.name=f.name;input.id=f.name;if(f.type)input.type=f.type;if(f.required)input.required=true;
-      if(rec)input.value=rec[f.name]||"";
-      div.appendChild(input);
-      form.appendChild(div);
-    });
-    const error=document.createElement("div");error.style.color="red";form.appendChild(error);
-    const saveBtn=document.createElement("button");saveBtn.textContent="Save";saveBtn.type="submit";form.appendChild(saveBtn);
-    const cancelBtn=document.createElement("button");cancelBtn.textContent="Cancel";cancelBtn.type="button";cancelBtn.onclick=()=>showModule(moduleId);form.appendChild(cancelBtn);
     form.onsubmit=e=>{
       e.preventDefault();
-      const fd=new FormData(form);
-      const obj={};
-      let valid=true;
-      fields.forEach(f=>{
-        const val=fd.get(f.name).trim();
-        if(f.required&&val===""){error.textContent=`${f.label} is required.`;valid=false;return;}
-        obj[f.name]=val;
-      });
-      if(!valid)return;
-      if(rec){rec.name=obj.name;rec.code=obj.code;rec.status=obj.status;rec.quantity=obj.quantity;rec.notes=obj.notes;alert("Record updated.");}
-      else{obj.id=Date.now().toString();data.push(obj);alert("Record added.");}
+      const nameField=form.querySelector("[name=name]");
+      if(!nameField.value.trim()){alert("Name required.");return;}
+      const newRec={id:record?record.id:Date.now(),name:nameField.value.trim(),code:form.querySelector("[name=code]").value.trim(),status:form.querySelector("[name=status]").value,quantity:parseInt(form.querySelector("[name=quantity]").value)||0,notes:form.querySelector("[name=notes]").value.trim()};
+      if(record){const idx=data.findIndex(r=>r.id===record.id);data[idx]=newRec;}else{data.push(newRec);}
       saveData(moduleId,data);
+      formContainer.remove();
       renderTable();
-      showDashboard();
+      alert("Saved successfully.");
     };
-    container.appendChild(form);
+    form.innerHTML=`<label>Name: <input type="text" name="name" required></label><br>
+      <label>Code: <input type="text" name="code"></label><br>
+      <label>Status: <select name="status"><option>Active</option><option>Inactive</option><option>Cancelled</option></select></label><br>
+      <label>Quantity: <input type="number" name="quantity" min="0"></label><br>
+      <label>Notes: <textarea name="notes"></textarea></label><br>
+      <button type="submit">Save</button> <button type="button" onclick="this.parentElement.parentElement.remove()">Cancel</button>`;
+    if(record){form.querySelector("[name=name]").value=record.name;form.querySelector("[name=code]").value=record.code;form.querySelector("[name=status]").value=record.status;form.querySelector("[name=quantity]").value=record.quantity;form.querySelector("[name=notes]").value=record.notes;}
+    formContainer.appendChild(form);
+    container.appendChild(formContainer);
   }
   renderTable();
-  showDashboard();
 };
