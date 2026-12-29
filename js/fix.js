@@ -1,5 +1,5 @@
 /* Inventory and Warehouse System – Self‑contained module loader and dashboard */
-const MODULES = [
+const FIX_MODULES = [
   {id:'items',label:'Items'},
   {id:'categories',label:'Categories'},
   {id:'units',label:'Units'},
@@ -31,7 +31,7 @@ const MODULES = [
 ];
 
 function seedAll(){
-  MODULES.forEach(m=>{
+  FIX_MODULES.forEach(m=>{
     const key='waresys_'+m.id;
     if(!localStorage.getItem(key)){
       const data=[];
@@ -51,14 +51,14 @@ function renderDashboard(){
   const container=document.getElementById('main-content');
   if(!container)return;
   const stats=['items','warehouses','suppliers','customers','purchase-orders','sales-orders'];
-  const cards=stats.map(id=>`<div class="card"><h4>${MODULES.find(m=>m.id===id).label}</h4><p>${getData(id).length}</p></div>`).join('');
+  const cards=stats.map(id=>`<div class="card"><h4>${FIX_MODULES.find(m=>m.id===id).label}</h4><p>${getData(id).length}</p></div>`).join('');
   container.innerHTML=`<h1>Inventory and Warehouse System</h1>
   <button id="make-dynamic">Do you want to make this DYNAMIC?</button>
   <div class="stats">${cards}</div>`;
 }
 
 function renderModule(id){
-  const module=MODULES.find(m=>m.id===id);
+  const module=FIX_MODULES.find(m=>m.id===id);
   const data=getData(id);
   const container=document.getElementById('main-content');
   if(!container)return;
@@ -139,7 +139,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('a');
   if(!a)return;
   const label=a.textContent.trim();
-  const mod=MODULES.find(m=>m.label===label);
+  const mod=FIX_MODULES.find(m=>m.label===label);
   if(!mod)return;
   e.preventDefault();
   renderModule(mod.id);
