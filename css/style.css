@@ -1,0 +1,56 @@
+:root {
+  --color-bg: #f8f9fa;
+  --color-primary: #0056b3;
+  --color-primary-dark: #003d80;
+  --color-text: #212529;
+  --color-muted: #6c757d;
+  --color-success: #28a745;
+  --color-danger: #dc3545;
+  --color-warning: #ffc107;
+  --color-white: #ffffff;
+  --spacing-base: 1rem;
+  --radius: 4px;
+  --shadow: 0 2px 4px rgba(0,0,0,.1);
+  --font-base: 'Inter', sans-serif;
+  --font-mono: 'Roboto Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin:0;
+  font-family: var(--font-base);
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+}
+header, footer {
+  background: var(--color-primary);
+  color: var(--color-white);
+  padding: var(--spacing-base);
+}
+header .logo { font-weight: 700; font-size: 1.2rem; }
+#top-nav button { background:none;border:none;color:inherit;cursor:pointer;margin-left:0.5rem;}
+#top-nav button:focus { outline:2px solid var(--color-white); }
+aside { width:250px; background:#fff; height:100vh; position:fixed; overflow-y:auto; box-shadow:var(--shadow); }
+aside .sidebar-header { padding:var(--spacing-base); font-weight:600; background:#f1f1f1; }
+#module-list { list-style:none;padding:0;margin:0; }
+#module-list li { border-bottom:1px solid #e0e0e0; }
+#module-list a { display:block;padding:0.8rem var(--spacing-base); color:var(--color-text); text-decoration:none; }
+#module-list a:hover { background:#e9ecef; }
+main { margin-left:250px;padding:var(--spacing-base); min-height:calc(100vh - 120px); }
+footer { text-align:center; font-size:0.9rem; }
+button { cursor:pointer; }
+table { width:100%; border-collapse:collapse; margin-top:1rem; }
+th,td { padding:0.6rem; border:1px solid #dee2e6; text-align:left; }
+th { background:#f8f9fa; }
+tr:nth-child(even){background:#f1f1f1;}
+.pagination { margin-top:1rem; display:flex; gap:0.5rem; }
+.pagination button{ padding:0.4rem 0.8rem; }
+.alert { padding:0.8rem; margin-top:1rem; border-radius:var(--radius); }
+.alert-success{background:var(--color-success);color:var(--color-white);}
+.alert-danger{background:var(--color-danger);color:var(--color-white);}
+.alert-info{background:var(--color-primary);color:var(--color-white);}
+@media (max-width:768px){
+  aside{ width:200px; }
+  main{ margin-left:200px; }
+}

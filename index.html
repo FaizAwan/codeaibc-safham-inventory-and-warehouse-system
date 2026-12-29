@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inventory & Warehouse Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="./css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<header id="app-header">
+  <div class="logo">WareSys Demo</div>
+  <nav id="top-nav">
+    <button id="user-switch" title="Switch role">👤</button>
+    <button id="export-btn" title="Export JSON">📤</button>
+    <button id="import-btn" title="Import JSON">📥</button>
+    <button id="print-btn" title="Print report">🖨️</button>
+  </nav>
+</header>
+<aside id="sidebar">
+  <div class="sidebar-header">Modules</div>
+  <ul id="module-list"></ul>
+</aside>
+<main id="main-content"></main>
+
+<footer>
+  <p>© 2024 WareSys Demo – All rights reserved.</p>
+</footer>
+
+<script src="./js/data.js"></script>
+<script src="./js/app.js"></script>
+<script src="./js/crud.js"></script>
+<script src="./js/pages.js"></script>
+</body>
+</html>

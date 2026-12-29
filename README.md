@@ -1,2 +1,5 @@
-# codeaibc-safham-inventory-and-warehouse-system
-My first project by afham
+# My first project
+
+Built by **afham** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/safham/inventory-and-warehouse-system/
