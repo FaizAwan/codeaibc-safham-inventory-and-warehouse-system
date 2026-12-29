@@ -37,24 +37,31 @@ function seedModule(id){
   }
 }
 
-function initNav(){
-  const list = document.getElementById('module-list');
-  if(!list) return;
-  Object.entries(moduleMap).forEach(([label,id])=>{
-    const li=document.createElement('li');
-    const a=document.createElement('a');
-    a.href='#';
-    a.textContent=label;
-    a.addEventListener('click',e=>{
-      e.preventDefault();
-      seedModule(id);
-      window.showModule(id);
-    });
-    li.appendChild(a);
-    list.appendChild(li);
-  });
-  // seed all modules to avoid zero totals
-  Object.values(moduleMap).forEach(id=>seedModule(id));
-  if(typeof window.showDashboard==='function') window.showDashboard();
+function renderFallback(id){
+  const title = Object.keys(moduleMap).find(k=>moduleMap[k]===id) || id;
+  const container = document.getElementById('main-content');
+  if(!container) return;
+  const data = JSON.parse(localStorage.getItem('waresys_'+id)||'[]');
+  let html = `<h2>${title}</h2>`;
+  if(data.length){
+    html += `<table><thead><tr><th>Name</th><th>Code</th><th>Status</th><th>Qty</th></tr></thead><tbody>`;
+    data.forEach(r=>{html+=`<tr><td>${r.name}</td><td>${r.code}</td><td>${r.status}</td><td>${r.quantity}</td></tr>`});
+    html += `</tbody></table>`;
+  }else{
+    html += `<p>No records.</p>`;
+  }
+  container.innerHTML = html;
 }
-document.addEventListener('DOMContentLoaded',initNav);
+
+window.showModule = window.showModule || function(id){renderFallback(id);};
+
+document.addEventListener('click', function(e){
+  const target = e.target.closest('a');
+  if(!target) return;
+  const label = target.textContent.trim();
+  const id = moduleMap[label];
+  if(!id) return;
+  e.preventDefault();
+  seedModule(id);
+  window.showModule(id);
+});
